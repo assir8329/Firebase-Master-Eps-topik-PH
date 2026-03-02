@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>User Profile | MASTER EPS TOPIK PH</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<script>
+tailwind.config = {
+    theme: {
+        extend: {
+            colors: {
+                primary: '#0F4D4C',
+                accent: '#E9BC32',
+                offwhite: '#FAFAFA',
+            },
+            fontFamily: {
+                sans: ['Inter', 'sans-serif'],
+            }
+        }
+    }
+}
+</script>
+
+
+<link rel="stylesheet" href="/assets/css/global.css">
+    <link rel="stylesheet" href="/assets/css/sidebar.css">
+
+<script src="https://unpkg.com/lucide@latest"></script>
+
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/10.10.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.10.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.10.0/firebase-firestore-compat.js"></script>
+
+<style>
+.xp-progress-bar {
+    height: 8px;
+    background: #e5e7eb;
+    border-radius: 4px;
+    overflow: hidden;
+}
+.xp-progress-fill {
+    height: 100%;
+    background: #0F4D4C;
+    transition: width 0.3s ease;
+}
+.badge {
+    padding: 4px 12px;
+    border-radius: 9999px;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+.badge-free { background: #fee2e2; color: #ef4444; border: 1px solid #fecaca; }
+.badge-pro { background: #fef3c7; color: #d97706; border: 1px solid #fde68a; }
+.badge-admin { background: #dcfce7; color: #16a34a; border: 1px solid #bbf7d0; }
+</style>
+</head>
+
+<body class="bg-offwhite font-sans min-h-screen flex">
+
+<aside id="sidebar" class="sidebar"></aside>
+
+<main class="flex-1">
+<header class="h-20 bg-white border-b border-black/5 px-8 flex items-center justify-between">
+<h2 class="text-xl font-bold text-primary">User Profile</h2>
+</header>
+
+<div id="profile-root" class="p-6 md:p-12 max-w-4xl mx-auto">
+<div class="flex items-center justify-center h-64">
+<div class="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+</div>
+</div>
+</main>
+
+<script>
+lucide.createIcons();
+
+/* ===============================
+   🔥 FIREBASE CONFIG
+   Replace with your config
+================================ */
+const firebaseConfig = {
+     apiKey: "AIzaSyChPTMhrSF-CxmluClxka3CCZiFOC6qap4",
+  authDomain: "master-eps-topik-ph.firebaseapp.com",
+  projectId: "master-eps-topik-ph",
+  storageBucket: "master-eps-topik-ph.firebasestorage.app",
+  messagingSenderId: "374705521095",
+  appId: "1:374705521095:web:d2ddfa0c46332d28edd9e2",
+};
+
+if (!firebase.apps.length) {
+    firebase.initializeApp(firebaseConfig);
+}
+
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+/* ===============================
+   SAFE DATE CALCULATION
+================================ */
+function calculateRemainingDays(expiryTimestamp) {
+    if (!expiryTimestamp) return null;
+
+    let expiry;
+
+    if (expiryTimestamp?.toDate) {
+        expiry = expiryTimestamp.toDate();
+    } else if (expiryTimestamp instanceof Date) {
+        expiry = expiryTimestamp;
+    } else {
+        expiry = new Date(expiryTimestamp);
+    }
+
+    if (isNaN(expiry)) return null;
+
+    const now = new Date();
+    const diffTime = expiry - now;
+    return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+}
+
+/* ===============================
+   RENDER PROFILE
+================================ */
+function renderProfile(userData) {
+
+    const plan = userData.plan || "free";
+    const role = userData.role || "user";
+
+    const daysLeft = calculateRemainingDays(userData.subscriptionExpiresAt);
+    const isExpired = daysLeft !== null && daysLeft <= 0;
+    const isLifetime = plan === "lifetime";
+
+    const xp = userData.totalXP || 0;
+    const level = Math.floor(xp / 1000) + 1;
+    const xpInLevel = xp % 1000;
+    const xpPercentage = (xpInLevel / 1000) * 100;
+
+    let badgeClass = "badge-free";
+    if (plan === "pro" || plan === "lifetime") badgeClass = "badge-pro";
+    if (role === "admin") badgeClass = "badge-admin";
+
+    return `
+    <div class="space-y-8">
+
+    <div class="flex flex-col md:flex-row items-center gap-8 bg-white p-8 rounded-[2rem] border shadow-sm">
+
+        <div class="w-32 h-32 rounded-full bg-primary/10 flex items-center justify-center">
+            <span class="text-4xl font-bold text-primary">
+                ${userData.name?.charAt(0) || "U"}
+            </span>
+        </div>
+
+        <div class="flex-1 text-center md:text-left space-y-2">
+            <h1 class="text-3xl font-bold text-primary">
+                ${userData.name || "User"}
+            </h1>
+
+            <span class="badge ${badgeClass}">
+                ${plan.toUpperCase()}
+            </span>
+
+            <p class="text-black/40 font-medium">
+                Level ${level} • ${xp} Total XP
+            </p>
+
+            <div class="pt-4 max-w-md">
+                <div class="flex justify-between text-xs font-bold text-black/40 uppercase mb-2">
+                    <span>XP Progress</span>
+                    <span>${xpInLevel} / 1000</span>
+                </div>
+                <div class="xp-progress-bar">
+                    <div class="xp-progress-fill" style="width:${xpPercentage}%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-white p-8 rounded-[2rem] border shadow-sm">
+        <h3 class="text-xl font-bold text-primary mb-4">
+            Subscription Status
+        </h3>
+
+        ${
+            role === "admin" ? 
+            `<p class="font-bold text-emerald-600">Administrator Access Active</p>` :
+            isLifetime ?
+            `<p class="font-bold text-amber-600">💎 Lifetime Access Active</p>` :
+            isExpired ?
+            `<p class="text-red-600 font-bold">Your plan has expired.</p>` :
+            daysLeft !== null ?
+            `<p class="font-bold text-emerald-600">${daysLeft} days remaining</p>` :
+            `<p class="text-black/60">Free plan active</p>`
+        }
+    </div>
+
+    </div>
+    `;
+}
+
+/* ===============================
+   LOAD USER
+================================ */
+document.addEventListener("DOMContentLoaded", () => {
+
+    const root = document.getElementById("profile-root");
+
+    auth.onAuthStateChanged(async (user) => {
+
+        if (!user) {
+            window.location.href = "/";
+            return;
+        }
+
+        try {
+            const doc = await db.collection("users").doc(user.uid).get();
+
+            if (!doc.exists) {
+                root.innerHTML = "<p>User data not found.</p>";
+                return;
+            }
+
+            root.innerHTML = renderProfile(doc.data());
+
+        } catch (error) {
+            console.error("Profile load error:", error);
+            root.innerHTML = `
+                <p class="text-red-600 font-bold">
+                    Failed to load profile.
+                </p>
+            `;
+        }
+
+    });
+
+});
+</script>
+
+</body>
+</html>

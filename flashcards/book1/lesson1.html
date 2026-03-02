@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lesson 1 Flashcards | MASTER EPS TOPIK PH</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#0F4D4C',
+                        accent: '#E9BC32',
+                        offwhite: '#FAFAFA',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .flashcard-container {
+            perspective: 1000px;
+            width: 100%;
+            max-width: 400px;
+            height: 500px;
+            margin: 0 auto;
+        }
+        .flashcard {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+            cursor: pointer;
+        }
+        .flashcard.is-flipped {
+            transform: rotateY(180deg);
+        }
+        .flashcard-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 2rem;
+            padding: 2rem;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+        .flashcard-front {
+            background: white;
+            color: #0F4D4C;
+        }
+        .flashcard-back {
+            background: #0F4D4C;
+            color: white;
+            transform: rotateY(180deg);
+        }
+    </style>
+</head>
+<body class="bg-offwhite font-sans min-h-screen flex flex-col">
+    <!-- Header -->
+    <header class="h-20 bg-white border-b border-black/5 px-8 flex items-center justify-between sticky top-0 z-40">
+        <div class="flex items-center gap-4">
+            <a href="index.html" class="p-2 hover:bg-black/5 rounded-lg transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+            </a>
+            <h2 class="text-xl font-bold text-primary">Lesson 1: Greetings</h2>
+        </div>
+        <div class="flex items-center gap-4">
+            <span id="progressText" class="text-sm font-bold text-black/40 uppercase tracking-widest">Card 1 of 5</span>
+        </div>
+    </header>
+
+    <!-- Content -->
+    <main class="flex-1 flex flex-col items-center justify-center p-8">
+        <div class="flashcard-container mb-12">
+            <div class="flashcard" id="flashcard">
+                <div class="flashcard-face flashcard-front">
+                    <p class="text-[10px] font-bold text-black/40 uppercase tracking-widest mb-8">Korean</p>
+                    <h1 class="text-6xl font-bold mb-4" id="koreanText">안녕하세요</h1>
+                    <p class="text-lg text-black/40 font-medium" id="romanizationText">An-nyeong-ha-se-yo</p>
+                </div>
+                <div class="flashcard-face flashcard-back">
+                    <p class="text-[10px] font-bold text-white/40 uppercase tracking-widest mb-8">English</p>
+                    <h1 class="text-4xl font-bold text-center" id="englishText">Hello / Good Morning</h1>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-6">
+            <button id="prevBtn" class="w-14 h-14 rounded-full bg-white border border-black/5 flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-all shadow-sm">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <button id="flipBtn" class="px-8 py-4 bg-accent text-primary font-bold rounded-2xl shadow-lg shadow-accent/20 hover:scale-105 transition-all">
+                Flip Card
+            </button>
+            <button id="nextBtn" class="w-14 h-14 rounded-full bg-white border border-black/5 flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-all shadow-sm">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+        </div>
+    </main>
+
+    <script>
+        const cards = [
+            { ko: '안녕하세요', ro: 'An-nyeong-ha-se-yo', en: 'Hello / Good Morning' },
+            { ko: '감사합니다', ro: 'Gam-sa-ham-ni-da', en: 'Thank you' },
+            { ko: '죄송합니다', ro: 'Joe-song-ham-ni-da', en: 'I am sorry' },
+            { ko: '네', ro: 'Ne', en: 'Yes' },
+            { ko: '아니요', ro: 'A-ni-yo', en: 'No' }
+        ];
+
+        let currentIndex = 0;
+        const flashcard = document.getElementById('flashcard');
+        const koreanText = document.getElementById('koreanText');
+        const romanizationText = document.getElementById('romanizationText');
+        const englishText = document.getElementById('englishText');
+        const progressText = document.getElementById('progressText');
+
+        function updateCard() {
+            flashcard.classList.remove('is-flipped');
+            setTimeout(() => {
+                const card = cards[currentIndex];
+                koreanText.textContent = card.ko;
+                romanizationText.textContent = card.ro;
+                englishText.textContent = card.en;
+                progressText.textContent = `Card ${currentIndex + 1} of ${cards.length}`;
+            }, 150);
+        }
+
+        document.getElementById('flipBtn').onclick = () => {
+            flashcard.classList.toggle('is-flipped');
+        };
+
+        flashcard.onclick = () => {
+            flashcard.classList.toggle('is-flipped');
+        };
+
+        document.getElementById('nextBtn').onclick = () => {
+            currentIndex = (currentIndex + 1) % cards.length;
+            updateCard();
+        };
+
+        document.getElementById('prevBtn').onclick = () => {
+            currentIndex = (currentIndex - 1 + cards.length) % cards.length;
+            updateCard();
+        };
+    </script>
+</body>
+</html>

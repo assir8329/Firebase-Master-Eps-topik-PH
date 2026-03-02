@@ -1,0 +1,52 @@
+<!-- sidebar.html - Template for the sidebar component -->
+<aside class="sidebar" id="sidebar">
+    <!-- Logo Section -->
+    <div class="sidebar-logo">
+        <div class="logo-icon">M</div>
+        <div class="logo-text">
+            <h1 class="font-bold text-lg leading-tight">MASTER EPS</h1>
+            <p class="text-[10px] text-white/50 tracking-widest uppercase">TOPIK PH</p>
+        </div>
+    </div>
+
+    <!-- Navigation Links -->
+    <nav class="sidebar-nav">
+        <a href="dashboard.html" class="sidebar-item" data-title="Dashboard">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+            <span class="nav-text">Dashboard</span>
+        </a>
+        <a href="lessons/index.html" class="sidebar-item" data-title="Lessons">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/><path d="M8 7h6"/><path d="M8 11h8"/></svg>
+            <span class="nav-text">Lessons</span>
+        </a>
+        <a href="library.html" class="sidebar-item" data-title="Library">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/></svg>
+            <span class="nav-text">Library</span>
+        </a>
+        <a href="flashcards/index.html" class="sidebar-item" data-title="Flashcards">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H20a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-1Z"/><path d="M2 9h20"/></svg>
+            <span class="nav-text">Flashcards</span>
+        </a>
+        <a href="billing/index.html" class="sidebar-item" data-title="Billing">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+            <span class="nav-text">Billing</span>
+        </a>
+        <a href="profile.html" class="sidebar-item" data-title="Profile">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <span class="nav-text">Profile</span>
+        </a>
+    </nav>
+
+    <!-- Premium Card -->
+    <div class="sidebar-premium">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#E9BC32" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mb-3"><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg>
+        <h3 class="font-bold text-sm mb-1">Go Premium</h3>
+        <p class="text-xs text-white/60 mb-4">Unlock 50+ Mock Tests & Advanced Lessons</p>
+        <button class="upgrade-btn w-full py-2 bg-accent text-primary font-bold text-xs rounded-lg hover:bg-white transition-colors">
+            <span>Upgrade Now</span>
+        </button>
+    </div>
+</aside>
+
+<!-- Overlay for mobile -->
+<div id="sidebarOverlay" class="sidebar-overlay"></div>

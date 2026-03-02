@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book 1 Quiz | MASTER EPS TOPIK PH</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#0F4D4C',
+                        accent: '#E9BC32',
+                        offwhite: '#FAFAFA',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="/assets/css/global.css">
+    <link rel="stylesheet" href="/assets/css/sidebar.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.10.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.10.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.10.0/firebase-firestore-compat.js"></script>
+    <script src="/assets/js/utils.js"></script>
+    <script src="/assets/js/auth.js"></script>
+    <style>
+        .quiz-option {
+            width: 100%;
+            padding: 1rem;
+            border-radius: 0.75rem;
+            border: 2px solid rgba(0, 0, 0, 0.05);
+            background-color: white;
+            text-align: left;
+            transition: all 0.2s;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        .quiz-option:hover:not(:disabled) {
+            border-color: #0F4D4C;
+            background-color: rgba(15, 77, 76, 0.05);
+        }
+        .quiz-option.selected {
+            border-color: #0F4D4C;
+            background-color: rgba(15, 77, 76, 0.05);
+        }
+        .quiz-option.correct {
+            border-color: #10b981;
+            background-color: #ecfdf5;
+            color: #047857;
+        }
+        .quiz-option.incorrect {
+            border-color: #ef4444;
+            background-color: #fef2f2;
+            color: #b91c1c;
+        }
+        .typing-input {
+            width: 100%;
+            padding: 1rem;
+            border-radius: 0.75rem;
+            border: 2px solid rgba(0, 0, 0, 0.1);
+            font-size: 1.125rem;
+            transition: all 0.2s;
+        }
+        .typing-input:focus {
+            outline: none;
+            border-color: #0F4D4C;
+            box-shadow: 0 0 0 3px rgba(15, 77, 76, 0.1);
+        }
+        .typing-input.correct {
+            border-color: #10b981;
+            background-color: #ecfdf5;
+            color: #047857;
+        }
+        .typing-input.incorrect {
+            border-color: #ef4444;
+            background-color: #fef2f2;
+            color: #b91c1c;
+        }
+    </style>
+</head>
+<body class="bg-offwhite font-sans min-h-screen flex">
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar"></aside>
+
+    <!-- Main Content -->
+    <main id="main-content" class="main-content">
+        <!-- Top Bar -->
+        <header class="h-20 bg-white border-b border-black/5 px-8 flex items-center justify-between sticky top-0 z-40">
+            <div class="flex items-center gap-4">
+                <button id="sidebarToggle" class="p-2 hover:bg-black/5 rounded-lg text-primary transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+                </button>
+                <a href="quiz.html" class="p-2 hover:bg-black/5 rounded-lg transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                </a>
+                <h2 class="text-xl font-bold text-primary">Book 1 Quiz</h2>
+            </div>
+            <div class="flex items-center gap-4">
+                <div class="flex items-center gap-2 bg-red-50 text-red-600 px-4 py-2 rounded-xl font-bold">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    <span id="timerDisplay">10:00</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Content -->
+        <div class="p-6 md:p-12 max-w-3xl mx-auto space-y-8">
+            
+            <!-- Loading State -->
+            <div id="loadingState" class="flex flex-col items-center justify-center py-20 space-y-4">
+                <div class="w-12 h-12 border-4 border-primary/20 border-t-primary rounded-full animate-spin"></div>
+                <p class="text-black/60 font-medium">Loading questions...</p>
+            </div>
+
+            <!-- Quiz Container -->
+            <div id="quizContainer" class="hidden space-y-8">
+                <!-- Progress -->
+                <div class="space-y-2">
+                    <div class="flex justify-between text-sm font-bold text-black/40 uppercase tracking-widest">
+                        <span id="progressText">Question 1 of 10</span>
+                    </div>
+                    <div class="h-2 bg-black/5 rounded-full overflow-hidden">
+                        <div id="progressBar" class="h-full bg-primary transition-all duration-300" style="width: 10%"></div>
+                    </div>
+                </div>
+
+                <!-- Question Card -->
+                <div class="bg-white rounded-3xl p-8 border border-black/5 shadow-sm space-y-6">
+                    <div class="flex items-center justify-between">
+                        <span id="questionTypeBadge" class="px-3 py-1 bg-blue-50 text-blue-600 rounded-lg text-xs font-bold uppercase tracking-wider">Multiple Choice</span>
+                    </div>
+                    
+                    <h3 id="questionText" class="text-2xl font-bold text-primary">What is the meaning of "안녕하세요"?</h3>
+
+                    <!-- Audio Player (Hidden by default) -->
+                    <div id="audioPlayerContainer" class="hidden bg-offwhite p-4 rounded-2xl flex items-center gap-4">
+                        <button id="playAudioBtn" class="w-12 h-12 bg-primary text-white rounded-full flex items-center justify-center hover:bg-primary/90 transition-colors">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                        </button>
+                        <div class="flex-1">
+                            <p class="text-sm font-bold text-primary">Listen to the audio</p>
+                            <p class="text-xs text-black/40">Click to play</p>
+                        </div>
+                        <audio id="questionAudio" class="hidden"></audio>
+                    </div>
+
+                    <!-- Options Container -->
+                    <div id="optionsContainer" class="grid grid-cols-1 gap-3">
+                        <!-- Options injected via JS -->
+                    </div>
+
+                    <!-- Typing Container -->
+                    <div id="typingContainer" class="hidden space-y-3">
+                        <input type="text" id="typingInput" class="typing-input" placeholder="Type your answer here..." autocomplete="off">
+                    </div>
+
+                    <!-- Feedback Area -->
+                    <div id="feedbackArea" class="hidden p-4 rounded-xl font-bold space-y-2">
+                        <div id="feedbackMessage" class="flex items-center gap-2"></div>
+                        <p id="feedbackExplanation" class="text-sm font-medium opacity-80 hidden"></p>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex justify-between items-center">
+                    <button id="submitBtn" class="px-8 py-3 bg-primary text-white font-bold rounded-xl hover:bg-primary/90 transition-colors ml-auto">
+                        Submit Answer
+                    </button>
+                    <button id="nextBtn" class="hidden px-8 py-3 bg-accent text-primary font-bold rounded-xl hover:bg-white transition-colors ml-auto">
+                        Next Question
+                    </button>
+                </div>
+            </div>
+
+            <!-- Results Container -->
+            <div id="resultsContainer" class="hidden space-y-8">
+                <div class="bg-white rounded-3xl p-8 border border-black/5 shadow-sm text-center space-y-6">
+                    <div class="w-24 h-24 bg-emerald-50 text-emerald-600 rounded-full flex items-center justify-center mx-auto">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>
+                    </div>
+                    <div>
+                        <h2 class="text-3xl font-bold text-primary mb-2">Quiz Completed!</h2>
+                        <p class="text-black/60">Here's how you did on the Book 1 Quiz.</p>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-4 max-w-md mx-auto">
+                        <div class="p-4 bg-offwhite rounded-2xl border border-black/5">
+                            <p class="text-xs font-bold text-black/40 uppercase tracking-widest mb-1">Score</p>
+                            <p id="finalScore" class="text-3xl font-bold text-primary">80%</p>
+                        </div>
+                        <div class="p-4 bg-offwhite rounded-2xl border border-black/5">
+                            <p class="text-xs font-bold text-black/40 uppercase tracking-widest mb-1">Time</p>
+                            <p id="finalTime" class="text-3xl font-bold text-primary">05:23</p>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-center gap-4 pt-4">
+                        <button id="reviewBtn" class="px-6 py-3 bg-offwhite text-primary font-bold rounded-xl hover:bg-black/5 transition-colors">
+                            Review Answers
+                        </button>
+                        <a href="quiz.html" class="px-6 py-3 bg-primary text-white font-bold rounded-xl hover:bg-primary/90 transition-colors">
+                            Back to Quizzes
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Review Section -->
+                <div id="reviewSection" class="hidden space-y-4">
+                    <h3 class="text-xl font-bold text-primary px-2">Incorrect Answers</h3>
+                    <div id="incorrectAnswersList" class="space-y-4">
+                        <!-- Injected via JS -->
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script src="/assets/js/sidebar.js"></script>
+    <script src="/assets/js/gamification.js"></script>
+    <script>
+        // Firebase is initialized in auth.js
+        const db = firebase.firestore();
+
+        // UI Elements
+        const loadingState = document.getElementById('loadingState');
+        const quizContainer = document.getElementById('quizContainer');
+        const resultsContainer = document.getElementById('resultsContainer');
+        const progressText = document.getElementById('progressText');
+        const progressBar = document.getElementById('progressBar');
+        const questionTypeBadge = document.getElementById('questionTypeBadge');
+        const questionText = document.getElementById('questionText');
+        const optionsContainer = document.getElementById('optionsContainer');
+        const typingContainer = document.getElementById('typingContainer');
+        const typingInput = document.getElementById('typingInput');
+        const feedbackArea = document.getElementById('feedbackArea');
+        const feedbackMessage = document.getElementById('feedbackMessage');
+        const feedbackExplanation = document.getElementById('feedbackExplanation');
+        const submitBtn = document.getElementById('submitBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const timerDisplay = document.getElementById('timerDisplay');
+        const audioPlayerContainer = document.getElementById('audioPlayerContainer');
+        const playAudioBtn = document.getElementById('playAudioBtn');
+        const questionAudio = document.getElementById('questionAudio');
+
+        // Quiz State
+        let questions = [];
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let selectedAnswer = null;
+        let incorrectQuestions = [];
+        let timerInterval;
+        let timeRemaining = 600; // 10 minutes
+        let currentUser = null;
+
+        // Fallback questions if Firestore is empty
+        const fallbackQuestions = [
+            {
+                id: '1',
+                type: 'multiple_choice',
+                questionText: 'What is the meaning of "안녕하세요"?',
+                choices: ['Thank you', 'Hello / Good Morning', 'Goodbye', 'I am sorry'],
+                correctAnswer: 'Hello / Good Morning',
+                explanation: '안녕하세요 is the standard formal greeting in Korean.'
+            },
+            {
+                id: '2',
+                type: 'typing',
+                questionText: 'Type the Korean word for "Thank you" (formal).',
+                correctAnswer: '감사합니다',
+                explanation: '감사합니다 is the formal way to say thank you.'
+            }
+        ];
+
+        const localUser = localStorage.getItem('user') || sessionStorage.getItem('user');
+        if (!localUser) {
+            window.location.href = 'index.html';
+        }
+        currentUser = localUser ? JSON.parse(localUser) : { uid: 'dummy-uid' };
+        
+        // Load questions immediately
+        loadQuestions();
+
+        async function loadQuestions() {
+            try {
+                const querySnapshot = await db.collection("quizQuestions").where("book", "==", "book1").get();
+                
+                if (!querySnapshot.empty) {
+                    questions = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                } else {
+                    questions = fallbackQuestions;
+                }
+
+                // Shuffle questions
+                questions.sort(() => Math.random() - 0.5);
+                // Limit to 10 questions for the quiz
+                questions = questions.slice(0, 10);
+
+                startQuiz();
+            } catch (error) {
+                console.error("Error loading questions:", error);
+                questions = fallbackQuestions;
+                startQuiz();
+            }
+        }
+
+        function startQuiz() {
+            loadingState.classList.add('hidden');
+            quizContainer.classList.remove('hidden');
+            startTimer();
+            loadQuestion();
+        }
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                timeRemaining--;
+                updateTimerDisplay();
+
+                if (timeRemaining <= 0) {
+                    clearInterval(timerInterval);
+                    finishQuiz();
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeRemaining / 60);
+            const seconds = timeRemaining % 60;
+            timerDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            if (timeRemaining < 60) {
+                timerDisplay.parentElement.classList.add('animate-pulse');
+            }
+        }
+
+        function loadQuestion() {
+            const q = questions[currentQuestionIndex];
+            selectedAnswer = null;
+            
+            // Reset UI
+            feedbackArea.classList.add('hidden');
+            submitBtn.classList.remove('hidden');
+            nextBtn.classList.add('hidden');
+            submitBtn.disabled = true;
+            submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            
+            progressText.textContent = `Question ${currentQuestionIndex + 1} of ${questions.length}`;
+            progressBar.style.width = `${((currentQuestionIndex + 1) / questions.length) * 100}%`;
+            
+            questionText.textContent = q.questionText;
+
+            // Handle Audio
+            if (q.type === 'listening' && q.audioURL) {
+                audioPlayerContainer.classList.remove('hidden');
+                questionAudio.src = q.audioURL;
+                playAudioBtn.onclick = () => questionAudio.play();
+            } else {
+                audioPlayerContainer.classList.add('hidden');
+            }
+
+            // Handle Type
+            if (q.type === 'multiple_choice' || q.type === 'listening') {
+                questionTypeBadge.textContent = q.type === 'listening' ? 'Listening' : 'Multiple Choice';
+                questionTypeBadge.className = `px-3 py-1 rounded-lg text-xs font-bold uppercase tracking-wider ${q.type === 'listening' ? 'bg-orange-50 text-orange-600' : 'bg-blue-50 text-blue-600'}`;
+                
+                typingContainer.classList.add('hidden');
+                optionsContainer.classList.remove('hidden');
+                optionsContainer.innerHTML = '';
+                
+                q.choices.forEach(choice => {
+                    const btn = document.createElement('button');
+                    btn.className = 'quiz-option';
+                    btn.textContent = choice;
+                    btn.onclick = () => selectOption(btn, choice);
+                    optionsContainer.appendChild(btn);
+                });
+            } else if (q.type === 'typing') {
+                questionTypeBadge.textContent = 'Typing';
+                questionTypeBadge.className = 'px-3 py-1 bg-purple-50 text-purple-600 rounded-lg text-xs font-bold uppercase tracking-wider';
+                
+                optionsContainer.classList.add('hidden');
+                typingContainer.classList.remove('hidden');
+                typingInput.value = '';
+                typingInput.className = 'typing-input';
+                typingInput.disabled = false;
+                
+                typingInput.oninput = (e) => {
+                    selectedAnswer = e.target.value.trim();
+                    if (selectedAnswer.length > 0) {
+                        submitBtn.disabled = false;
+                        submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                    } else {
+                        submitBtn.disabled = true;
+                        submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                    }
+                };
+            }
+        }
+
+        function selectOption(btn, choice) {
+            const options = document.querySelectorAll('.quiz-option');
+            options.forEach(opt => opt.classList.remove('selected', 'border-primary', 'bg-primary/5'));
+            
+            btn.classList.add('selected', 'border-primary', 'bg-primary/5');
+            selectedAnswer = choice;
+            
+            submitBtn.disabled = false;
+            submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+        }
+
+        submitBtn.onclick = () => {
+            if (!selectedAnswer) return;
+            
+            const q = questions[currentQuestionIndex];
+            const isCorrect = selectedAnswer.toLowerCase() === q.correctAnswer.toLowerCase();
+            
+            // Disable inputs
+            if (q.type === 'typing') {
+                typingInput.disabled = true;
+                if (isCorrect) {
+                    typingInput.classList.add('correct');
+                } else {
+                    typingInput.classList.add('incorrect');
+                }
+            } else {
+                const options = document.querySelectorAll('.quiz-option');
+                options.forEach(opt => {
+                    opt.disabled = true;
+                    if (opt.textContent === q.correctAnswer) {
+                        opt.classList.add('correct');
+                    } else if (opt.classList.contains('selected') && !isCorrect) {
+                        opt.classList.add('incorrect');
+                    }
+                });
+            }
+
+            // Show Feedback
+            feedbackArea.classList.remove('hidden');
+            if (isCorrect) {
+                score++;
+                feedbackArea.className = 'p-4 rounded-xl font-bold space-y-2 bg-emerald-100 text-emerald-700';
+                feedbackMessage.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg> Correct!';
+            } else {
+                incorrectQuestions.push({
+                    question: q.questionText,
+                    userAnswer: selectedAnswer,
+                    correctAnswer: q.correctAnswer,
+                    explanation: q.explanation
+                });
+                feedbackArea.className = 'p-4 rounded-xl font-bold space-y-2 bg-red-100 text-red-700';
+                feedbackMessage.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg> Incorrect';
+            }
+
+            if (q.explanation) {
+                feedbackExplanation.textContent = q.explanation;
+                feedbackExplanation.classList.remove('hidden');
+            }
+
+            submitBtn.classList.add('hidden');
+            nextBtn.classList.remove('hidden');
+        };
+
+        nextBtn.onclick = () => {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < questions.length) {
+                loadQuestion();
+            } else {
+                finishQuiz();
+            }
+        };
+
+        async function finishQuiz() {
+            clearInterval(timerInterval);
+            quizContainer.classList.add('hidden');
+            resultsContainer.classList.remove('hidden');
+
+            const durationSeconds = 600 - timeRemaining;
+            const scorePercentage = Math.round((score / questions.length) * 100);
+
+            document.getElementById('finalScore').textContent = `${scorePercentage}%`;
+            const min = Math.floor(durationSeconds / 60);
+            const sec = durationSeconds % 60;
+            document.getElementById('finalTime').textContent = `${min.toString().padStart(2, '0')}:${sec.toString().padStart(2, '0')}`;
+
+            // Save to Firestore
+            try {
+                await addDoc(collection(db, "quizAttempts"), {
+                    userId: currentUser.uid,
+                    book: "book1",
+                    totalQuestions: questions.length,
+                    correct: score,
+                    scorePercentage: scorePercentage,
+                    durationSeconds: durationSeconds,
+                    incorrectQuestions: incorrectQuestions,
+                    createdAt: serverTimestamp()
+                });
+            } catch (error) {
+                console.error("Error saving quiz attempt:", error);
+            }
+
+            // Award XP
+            if (window.addQuizXP) {
+                window.addQuizXP(score, questions.length, timeRemaining);
+            }
+
+            // Setup Review Section
+            if (incorrectQuestions.length > 0) {
+                const list = document.getElementById('incorrectAnswersList');
+                incorrectQuestions.forEach((iq, index) => {
+                    const item = document.createElement('div');
+                    item.className = 'bg-white p-6 rounded-2xl border border-black/5 shadow-sm space-y-3';
+                    item.innerHTML = `
+                        <p class="font-bold text-primary">${index + 1}. ${iq.question}</p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+                            <div class="p-3 bg-red-50 text-red-700 rounded-xl border border-red-100">
+                                <span class="font-bold block mb-1 text-xs uppercase tracking-wider opacity-60">Your Answer</span>
+                                ${iq.userAnswer}
+                            </div>
+                            <div class="p-3 bg-emerald-50 text-emerald-700 rounded-xl border border-emerald-100">
+                                <span class="font-bold block mb-1 text-xs uppercase tracking-wider opacity-60">Correct Answer</span>
+                                ${iq.correctAnswer}
+                            </div>
+                        </div>
+                        ${iq.explanation ? `<p class="text-sm text-black/60 bg-offwhite p-3 rounded-xl mt-2">💡 ${iq.explanation}</p>` : ''}
+                    `;
+                    list.appendChild(item);
+                });
+
+                document.getElementById('reviewBtn').onclick = () => {
+                    document.getElementById('reviewSection').classList.remove('hidden');
+                    document.getElementById('reviewSection').scrollIntoView({ behavior: 'smooth' });
+                };
+            } else {
+                document.getElementById('reviewBtn').classList.add('hidden');
+            }
+        }
+    </script>
+</body>
+</html>

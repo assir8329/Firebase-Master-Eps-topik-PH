@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gamification & Leaderboard | MASTER EPS TOPIK PH</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="sidebar.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#0F4D4C',
+                        accent: '#E9BC32',
+                        offwhite: '#FAFAFA',
+                        bronze: '#CD7F32',
+                        silver: '#C0C0C0',
+                        gold: '#FFD700',
+                        diamond: '#B9F2FF'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .tier-bronze { background: linear-gradient(135deg, #CD7F32, #8B4513); color: white; }
+        .tier-silver { background: linear-gradient(135deg, #C0C0C0, #808080); color: white; }
+        .tier-gold { background: linear-gradient(135deg, #FFD700, #DAA520); color: white; }
+        .tier-diamond { background: linear-gradient(135deg, #B9F2FF, #00BFFF); color: #0F4D4C; }
+        
+        .badge-card {
+            transition: all 0.3s ease;
+        }
+        .badge-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+        .badge-locked {
+            filter: grayscale(100%);
+            opacity: 0.5;
+        }
+    </style>
+</head>
+<body class="bg-offwhite font-sans text-gray-800 flex h-screen overflow-hidden">
+
+    <!-- Sidebar will be injected here -->
+    <aside id="sidebar" class="sidebar"></aside>
+
+    <main id="main-content" class="main-content flex-1 overflow-y-auto">
+        <header class="h-20 bg-white border-b border-black/5 px-8 flex items-center justify-between sticky top-0 z-40">
+            <div class="flex items-center gap-4">
+                <button id="sidebarToggle" class="p-2 hover:bg-black/5 rounded-lg text-primary transition-colors lg:hidden">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+                </button>
+                <h2 class="text-xl font-bold text-primary">Leaderboard & Achievements</h2>
+            </div>
+            <div class="flex items-center gap-4">
+                <div class="flex items-center gap-2 bg-accent/20 text-primary px-4 py-2 rounded-xl font-bold">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                    <span id="header-xp">0 XP</span>
+                </div>
+            </div>
+        </header>
+
+        <div class="p-6 md:p-12 max-w-6xl mx-auto space-y-8">
+            
+            <!-- User Stats Overview -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                
+                <!-- Level & Tier Card -->
+                <div id="tier-card" class="lg:col-span-2 rounded-3xl p-8 relative overflow-hidden tier-bronze shadow-lg">
+                    <div class="relative z-10 flex flex-col md:flex-row items-center gap-8">
+                        <div class="w-24 h-24 rounded-full bg-white/20 flex items-center justify-center border-4 border-white/30 backdrop-blur-sm">
+                            <span id="user-level" class="text-4xl font-black">1</span>
+                        </div>
+                        <div class="flex-1 w-full">
+                            <div class="flex justify-between items-end mb-2">
+                                <div>
+                                    <h3 class="text-sm font-bold uppercase tracking-wider opacity-80" id="user-tier">Bronze Tier</h3>
+                                    <h2 class="text-3xl font-bold" id="user-name">Loading...</h2>
+                                </div>
+                                <div class="text-right">
+                                    <span class="text-2xl font-bold" id="user-xp">0</span>
+                                    <span class="text-sm opacity-80">XP</span>
+                                </div>
+                            </div>
+                            
+                            <!-- Progress Bar -->
+                            <div class="w-full bg-black/20 rounded-full h-3 mb-2 overflow-hidden">
+                                <div id="xp-progress" class="bg-white h-3 rounded-full transition-all duration-1000" style="width: 0%"></div>
+                            </div>
+                            <div class="flex justify-between text-xs font-medium opacity-80">
+                                <span id="current-level-xp">0 XP</span>
+                                <span id="next-level-xp">1000 XP to Level 2</span>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Decorative background -->
+                    <div class="absolute -right-10 -bottom-10 w-64 h-64 bg-white/10 rounded-full blur-3xl"></div>
+                </div>
+
+                <!-- Streak Card -->
+                <div class="bg-white rounded-3xl p-8 border border-black/5 shadow-sm flex flex-col items-center justify-center text-center">
+                    <div class="w-16 h-16 bg-orange-100 text-orange-500 rounded-2xl flex items-center justify-center mb-4">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+                    </div>
+                    <h3 class="text-gray-500 font-bold uppercase tracking-wider text-xs mb-1">Current Streak</h3>
+                    <div class="text-4xl font-black text-primary mb-2"><span id="current-streak">0</span> <span class="text-lg text-gray-400 font-medium">Days</span></div>
+                    <p class="text-sm text-gray-500">Longest: <span id="longest-streak" class="font-bold text-gray-800">0</span> days</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                
+                <!-- Left Column: Challenges & Badges -->
+                <div class="lg:col-span-2 space-y-8">
+                    
+                    <!-- Weekly Challenge -->
+                    <div class="bg-white rounded-3xl p-6 border border-black/5 shadow-sm">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-xl font-bold text-primary flex items-center gap-2">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-accent"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                                Weekly Challenge
+                            </h3>
+                            <span class="text-xs font-bold bg-primary/10 text-primary px-3 py-1 rounded-full">Resets in 3 days</span>
+                        </div>
+                        
+                        <div class="bg-offwhite rounded-2xl p-5 border border-gray-100">
+                            <div class="flex justify-between items-start mb-4">
+                                <div>
+                                    <h4 class="font-bold text-gray-800">Quiz Master</h4>
+                                    <p class="text-sm text-gray-500">Complete 5 quizzes this week.</p>
+                                </div>
+                                <div class="bg-accent text-primary font-black px-3 py-1 rounded-lg text-sm">
+                                    +500 XP
+                                </div>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2 mb-2">
+                                <div id="weekly-progress-bar" class="bg-primary h-2 rounded-full transition-all" style="width: 0%"></div>
+                            </div>
+                            <div class="text-right text-xs font-bold text-gray-500">
+                                <span id="weekly-progress-text">0/5</span> Completed
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Achievements -->
+                    <div class="bg-white rounded-3xl p-6 border border-black/5 shadow-sm">
+                        <h3 class="text-xl font-bold text-primary mb-6 flex items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-accent"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+                            Achievement Badges
+                        </h3>
+                        
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4" id="badges-container">
+                            <!-- Badges injected via JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Leaderboard -->
+                <div class="bg-white rounded-3xl p-6 border border-black/5 shadow-sm flex flex-col h-[600px]">
+                    <div class="flex items-center justify-between mb-6">
+                        <h3 class="text-xl font-bold text-primary flex items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-accent"><path d="M2 20h.01"/><path d="M7 20v-4"/><path d="M12 20v-8"/><path d="M17 20V8"/><path d="M22 4v16"/></svg>
+                            Top 10 Leaders
+                        </h3>
+                    </div>
+                    
+                    <div class="flex-1 overflow-y-auto pr-2 space-y-3" id="leaderboard-container">
+                        <!-- Leaderboard items injected via JS -->
+                        <div class="flex items-center justify-center h-full text-gray-400">
+                            Loading leaderboard...
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="sidebar.js"></script>
+    <script type="module" src="gamification.js"></script>
+</body>
+</html>

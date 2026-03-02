@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Billing & Membership | MASTER EPS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="billing.css">
+    <link rel="stylesheet" href="../sidebar.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#0F4D4C',
+                        accent: '#E9BC32',
+                        offwhite: '#FAFAFA',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-offwhite font-sans min-h-screen flex">
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar"></aside>
+
+    <!-- Main Content -->
+    <main id="main-content" class="main-content">
+        <!-- Top Bar -->
+        <header class="h-20 bg-white border-b border-black/5 px-8 flex items-center justify-between sticky top-0 z-40">
+            <div class="flex items-center gap-4">
+                <button id="sidebar-toggle" class="p-2 hover:bg-black/5 rounded-lg text-primary transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+                </button>
+                <h2 class="text-xl font-bold text-primary">Billing & Membership</h2>
+            </div>
+            <div id="user-info" class="flex items-center gap-3">
+                <!-- User info will be injected here -->
+            </div>
+        </header>
+
+        <div class="p-6 md:p-12 max-w-6xl mx-auto space-y-8">
+            <!-- Membership Status Card -->
+            <section id="membership-status" class="bg-white p-8 rounded-[2rem] border border-black/5 shadow-sm">
+                <!-- Injected by JS -->
+                <div class="animate-pulse flex space-x-4">
+                    <div class="flex-1 space-y-4 py-1">
+                        <div class="h-4 bg-slate-200 rounded w-3/4"></div>
+                        <div class="space-y-2">
+                            <div class="h-4 bg-slate-200 rounded"></div>
+                            <div class="h-4 bg-slate-200 rounded w-5/6"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Premium Plan Section -->
+            <section id="premium-plans" class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="lg:col-span-1 bg-white p-8 rounded-[2rem] border border-black/5 shadow-sm space-y-6">
+                    <h3 class="text-2xl font-bold text-primary">Premium Benefits</h3>
+                    <div class="space-y-4">
+                        <div class="flex items-start gap-3">
+                            <div class="mt-1 bg-emerald-100 p-1 rounded-full">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                            </div>
+                            <div>
+                                <p class="font-bold text-primary">Unlimited Mock Tests</p>
+                                <p class="text-xs text-black/40">Practice with 50+ real exam simulations.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <div class="mt-1 bg-emerald-100 p-1 rounded-full">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                            </div>
+                            <div>
+                                <p class="font-bold text-primary">Full Library Access</p>
+                                <p class="text-xs text-black/40">High-quality audio and advanced lessons.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <div class="mt-1 bg-emerald-100 p-1 rounded-full">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                            </div>
+                            <div>
+                                <p class="font-bold text-primary">Full Flashcards</p>
+                                <p class="text-xs text-black/40">Unlock all vocabulary sets.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <div class="mt-1 bg-emerald-100 p-1 rounded-full">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                            </div>
+                            <div>
+                                <p class="font-bold text-primary">Advanced Analytics</p>
+                                <p class="text-xs text-black/40">Detailed performance tracking.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Monthly Plan -->
+                <div class="bg-white border border-black/5 p-8 rounded-[2rem] shadow-sm flex flex-col justify-between">
+                    <div>
+                        <span class="px-3 py-1 bg-emerald-100 text-emerald-700 text-[10px] font-bold rounded-full uppercase tracking-widest mb-4 inline-block">Monthly</span>
+                        <h4 class="text-2xl font-bold text-primary mb-2">Premium Monthly</h4>
+                        <p class="text-black/40 text-sm mb-6">Full access for 30 days</p>
+                        <div class="flex items-baseline gap-1 mb-8">
+                            <span class="text-4xl font-bold text-primary">₱299</span>
+                            <span class="text-black/40">/ month</span>
+                        </div>
+                    </div>
+                    <div class="space-y-3">
+                        <button onclick="showPayment('gcash', 'monthly', 299)" class="w-full py-4 bg-primary text-white font-bold rounded-2xl hover:bg-primary/90 transition-all shadow-lg shadow-primary/20">
+                            Pay via GCash
+                        </button>
+                        <button onclick="showPayment('maya', 'monthly', 299)" class="w-full py-4 bg-black/5 text-primary font-bold rounded-2xl hover:bg-black/10 transition-all">
+                            Pay via Maya
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Lifetime Plan -->
+                <div class="bg-primary text-white p-8 rounded-[2rem] shadow-xl flex flex-col justify-between relative overflow-hidden">
+                    <div class="absolute -right-10 -top-10 w-40 h-40 bg-white/10 rounded-full blur-3xl"></div>
+                    <div>
+                        <span class="px-3 py-1 bg-accent text-primary text-[10px] font-bold rounded-full uppercase tracking-widest mb-4 inline-block">Best Value</span>
+                        <h4 class="text-2xl font-bold mb-2">💎 Lifetime Access</h4>
+                        <p class="text-white/60 text-sm mb-6">One-time payment. No expiry.</p>
+                        <div class="flex items-baseline gap-1 mb-8">
+                            <span class="text-4xl font-bold">₱699</span>
+                            <span class="text-white/40">/ once</span>
+                        </div>
+                    </div>
+                    <div class="space-y-3">
+                        <button onclick="showPayment('gcash', 'lifetime', 699)" class="w-full py-4 bg-accent text-primary font-bold rounded-2xl hover:bg-white transition-all shadow-lg shadow-black/20">
+                            Pay via GCash
+                        </button>
+                        <button onclick="showPayment('maya', 'lifetime', 699)" class="w-full py-4 bg-white/10 border border-white/20 text-white font-bold rounded-2xl hover:bg-white/20 transition-all">
+                            Pay via Maya
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Payment Instructions Section (Hidden by default) -->
+            <section id="payment-instructions" class="hidden bg-white p-8 rounded-[2rem] border border-black/5 shadow-sm animate-in fade-in slide-in-from-bottom-4 duration-500">
+                <div class="flex flex-col md:flex-row gap-12">
+                    <div class="flex-1 space-y-6">
+                        <div class="flex items-center gap-4">
+                            <div id="payment-method-icon" class="w-12 h-12 rounded-2xl flex items-center justify-center">
+                                <!-- Icon injected by JS -->
+                            </div>
+                            <div>
+                                <h3 id="payment-method-title" class="text-2xl font-bold text-primary">GCash Payment</h3>
+                                <p class="text-black/40 text-sm">Follow the steps below to upgrade.</p>
+                            </div>
+                        </div>
+
+                        <div class="space-y-4">
+                            <div class="flex gap-4">
+                                <div class="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center font-bold flex-shrink-0">1</div>
+                                <p class="text-black/70">Scan the QR code or send <strong>₱299</strong> to the number provided.</p>
+                            </div>
+                            <div class="flex gap-4">
+                                <div class="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center font-bold flex-shrink-0">2</div>
+                                <p class="text-black/70">Take a screenshot of your successful transaction receipt.</p>
+                            </div>
+                            <div class="flex gap-4">
+                                <div class="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center font-bold flex-shrink-0">3</div>
+                                <p class="text-black/70">Upload the screenshot and enter the reference number below.</p>
+                            </div>
+                        </div>
+
+                        <div class="p-6 bg-offwhite rounded-2xl border border-black/5 space-y-2">
+                            <p class="text-xs font-bold text-black/40 uppercase">Account Details</p>
+                            <div class="flex justify-between items-center">
+                                <span class="text-black/60">Account Name:</span>
+                                <span class="font-bold text-primary">MASTER EPS ADMIN</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-black/60">Number:</span>
+                                <span id="payment-number" class="font-bold text-primary">0912 345 6789</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="w-full md:w-72 space-y-4">
+                        <p class="text-center text-xs font-bold text-black/40 uppercase">Scan to Pay</p>
+                        <div class="bg-offwhite p-4 rounded-3xl border-2 border-dashed border-black/10 flex items-center justify-center aspect-square">
+                            <img id="qr-code-img" src="" alt="QR Code" class="max-w-full rounded-xl" referrerPolicy="no-referrer">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Proof Upload Form -->
+                <div class="mt-12 pt-12 border-t border-black/5">
+                    <form id="payment-form" class="max-w-2xl mx-auto space-y-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="space-y-2">
+                                <label class="text-sm font-bold text-black/60">Reference Number</label>
+                                <input type="text" id="ref-number" required placeholder="Enter 13-digit reference" class="w-full p-4 bg-offwhite border border-black/5 rounded-xl focus:ring-2 focus:ring-primary outline-none transition-all">
+                            </div>
+                            <div class="space-y-2">
+                                <label class="text-sm font-bold text-black/60">Payment Method</label>
+                                <select id="payment-method-select" class="w-full p-4 bg-offwhite border border-black/5 rounded-xl focus:ring-2 focus:ring-primary outline-none transition-all">
+                                    <option value="gcash">GCash</option>
+                                    <option value="maya">Maya</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="space-y-2">
+                            <label class="text-sm font-bold text-black/60">Upload Screenshot (Max 2MB)</label>
+                            <div class="relative group">
+                                <input type="file" id="screenshot-upload" accept="image/*" required class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10">
+                                <div class="p-8 border-2 border-dashed border-black/10 rounded-2xl text-center group-hover:border-primary transition-all bg-offwhite">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mx-auto mb-2 text-black/20 group-hover:text-primary transition-all"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                                    <p id="file-name" class="text-sm font-medium text-black/40">Click or drag receipt here</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit" id="submit-btn" class="w-full py-4 bg-primary text-white font-bold rounded-2xl hover:bg-primary/90 transition-all shadow-lg shadow-primary/20 flex items-center justify-center gap-2">
+                            Submit Payment Proof
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Facebook Option -->
+            <section class="bg-blue-50 p-8 rounded-[2rem] border border-blue-100 flex flex-col md:flex-row items-center justify-between gap-6">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 bg-blue-600 rounded-2xl flex items-center justify-center text-white">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-blue-900">Prefer manual verification?</h4>
+                        <p class="text-blue-700/60 text-sm">Send your payment proof directly to our Facebook page.</p>
+                    </div>
+                </div>
+                <a href="https://facebook.com/MASTEREPSTOPIK" target="_blank" class="px-6 py-3 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 transition-all">
+                    Message on Facebook
+                </a>
+            </section>
+
+            <!-- Admin Section (Hidden for non-admins) -->
+            <section id="admin-panel" class="hidden space-y-6">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-2xl font-bold text-primary">Admin: Payment Submissions</h3>
+                    <button onclick="refreshSubmissions()" class="p-2 hover:bg-black/5 rounded-lg">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M3 21v-5h5"/></svg>
+                    </button>
+                </div>
+                <div id="submissions-list" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Submissions injected by JS -->
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Success Modal -->
+    <div id="success-modal" class="fixed inset-0 z-[100] hidden items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+        <div class="bg-white p-8 rounded-[2rem] max-w-sm w-full text-center space-y-6 animate-in zoom-in duration-300">
+            <div class="w-20 h-20 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto">
+                <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <div class="space-y-2">
+                <h3 class="text-2xl font-bold text-primary">Submission Received</h3>
+                <p class="text-black/60">Payment submitted. Please wait for admin approval (usually within 1-2 hours).</p>
+            </div>
+            <button onclick="closeModal()" class="w-full py-4 bg-primary text-white font-bold rounded-2xl">Got it</button>
+        </div>
+    </div>
+
+    <!-- Firebase SDKs -->
+    <script type="module" src="billing.js"></script>
+    <script src="../sidebar.js"></script>
+    <script>
+        // UI Helper functions
+        let selectedPlan = 'monthly';
+        let selectedAmount = 299;
+
+        function showPayment(method, plan = 'monthly', amount = 299) {
+            selectedPlan = plan;
+            selectedAmount = amount;
+            
+            const section = document.getElementById('payment-instructions');
+            const title = document.getElementById('payment-method-title');
+            const icon = document.getElementById('payment-method-icon');
+            const number = document.getElementById('payment-number');
+            const qr = document.getElementById('qr-code-img');
+            const select = document.getElementById('payment-method-select');
+
+            section.classList.remove('hidden');
+            section.scrollIntoView({ behavior: 'smooth' });
+
+            // Update plan display in instructions
+            const amountDisplay = document.querySelector('#payment-instructions strong');
+            if (amountDisplay) amountDisplay.innerText = `₱${amount}`;
+
+            if (method === 'gcash') {
+                title.innerText = 'GCash Payment';
+                icon.className = 'w-12 h-12 rounded-2xl flex items-center justify-center bg-blue-600 text-white';
+                icon.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>';
+                number.innerText = '0912 345 6789';
+                qr.src = '/assets/payment/gcash-qr.png';
+                select.value = 'gcash';
+            } else {
+                title.innerText = 'Maya Payment';
+                icon.className = 'w-12 h-12 rounded-2xl flex items-center justify-center bg-emerald-600 text-white';
+                icon.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>';
+                number.innerText = '0998 765 4321';
+                qr.src = '/assets/payment/maya-qr.png';
+                select.value = 'maya';
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('success-modal').classList.add('hidden');
+            document.getElementById('success-modal').classList.remove('flex');
+        }
+
+        // File name display
+        document.getElementById('screenshot-upload').onchange = function() {
+            const name = this.files[0] ? this.files[0].name : 'Click or drag receipt here';
+            document.getElementById('file-name').innerText = name;
+        };
+    </script>
+</body>
+</html>
